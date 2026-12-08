@@ -7,14 +7,15 @@ A complete online store that runs without any external libraries. It includes a 
 ## Get started in 3 steps
 
 1. Install **Node.js** (version 18 or later) from [nodejs.org](https://nodejs.org).
-2. Open the project folder:
-   - **Windows:** Double-click `start.bat`.
-   - **macOS / Linux:** Run `npm start` in a terminal.
+2. Open a terminal in the project folder, set `ADMIN_PASSWORD` to a unique password of at least 12 characters, then run `npm start`:
+   - **Windows PowerShell:** `$env:ADMIN_PASSWORD='your-unique-password'`
+   - **macOS / Linux:** `export ADMIN_PASSWORD='your-unique-password'`
 3. Open **http://localhost:3000** in your browser.
 
-Admin dashboard: **http://localhost:3000/admin.html**
+Admin dashboard: **http://localhost:3000/admin.html**. The dashboard is not linked from customer pages.
 
-Default password: `admin1234` (change it immediately from the Settings tab).
+The server requires `ADMIN_PASSWORD` on first start and to replace the old `admin1234` default if upgrading an existing database. Keep it private; do not commit it to the repository.
+When using a reverse proxy, set `TRUST_PROXY=true` only if the app cannot be reached except through that trusted proxy and it overwrites the `X-Forwarded-For` header.
 
 ---
 
@@ -38,13 +39,14 @@ Default password: `admin1234` (change it immediately from the Settings tab).
 **Behind the scenes**
 - Stock is reduced automatically when an order is placed and restored if the order is cancelled
 - Prices and totals are calculated on the server, not in the browser
-- The admin dashboard is password-protected, with 12-hour sessions
+- Admin sessions expire after 2 hours
+- Five failed logins from the same client address are blocked for 15 minutes
 
 ---
 
 ## Update these settings before launch
 
-In **Admin Dashboard → Settings**:
+In **Admin Dashboard → Settings**, configure:
 
 | Setting | Current temporary value |
 |---|---|
@@ -53,9 +55,9 @@ In **Admin Dashboard → Settings**:
 | InstaPay account | `sooq@instapay` |
 | Vodafone Cash number | `010 0000 0000` |
 | Shipping fee | EGP 50 (free above EGP 1,500) |
-| Admin password | `admin1234` |
-
 In **Admin Dashboard → Products**, add your products. The catalog starts empty.
+
+The dashboard URL is intentionally omitted from customer navigation and marked `noindex`. This reduces discovery only; `/admin.html` remains directly reachable, and all admin API operations require authentication.
 
 ---
 
@@ -95,6 +97,16 @@ store/
 To change the colors, edit the variables at the top of `public/assets/style.css` (for example, `--accent`).
 
 ---
+
+## Remaining shortcomings
+
+- Card payments are not integrated; InstaPay and Vodafone Cash transfers require manual verification.
+- Customer contact and payment settings contain temporary values that must be replaced before launch.
+- Login throttling is in-memory and per server process; it resets on restart and is not shared across multiple server instances.
+- Admin session tokens are kept in browser `localStorage`; sessions are in-memory and are lost when the server restarts.
+- The mobile navigation is hidden on small screens without a replacement menu.
+- Product sorting and automated test/CI workflows are not implemented.
+- Deployments require persistent storage and a separate backup routine for `data/`.
 
 ## Payments
 

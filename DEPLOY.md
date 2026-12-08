@@ -17,8 +17,8 @@ Sooq is a standard Node.js server and can run on any host that supports Node.js.
    - Mount Path: `/opt/render/project/src/data`
    - Size: 1 GB (the smallest available)
    > Without this disk, all orders and images will be deleted whenever the service restarts.
-6. Deploy. Render will provide a URL such as `https://sooq-xxxx.onrender.com`.
-7. Open `/admin.html` and change the password immediately.
+6. Add a unique `ADMIN_PASSWORD` of at least 12 characters in the service's environment variables. If upgrading a database that still uses `admin1234`, set this before deploying so the server can replace the default password.
+7. Deploy. Render will provide a URL such as `https://sooq-xxxx.onrender.com`.
 
 > Note: The free plan sleeps after a period of inactivity, so the first visit after that may take a few seconds. For regular use, choose a small paid plan.
 
@@ -29,7 +29,9 @@ Sooq is a standard Node.js server and can run on any host that supports Node.js.
 1. Go to [railway.app](https://railway.app) and choose **New Project → Deploy from GitHub**.
 2. Railway detects Node.js automatically. If asked for a Start Command, enter `npm start`.
 3. Add a **Volume** and mount it at `/app/data`.
-4. Go to **Settings → Networking → Generate Domain** to get your site URL.
+4. Add a unique `ADMIN_PASSWORD` of at least 12 characters to the service's environment variables before the first deployment.
+   If upgrading a database that still uses `admin1234`, configure this variable before deploying.
+5. Go to **Settings → Networking → Generate Domain** to get your site URL.
 
 ---
 
@@ -41,6 +43,7 @@ This option is suitable if you want full control and a fixed monthly cost.
 # On the server (Ubuntu)
 sudo apt update && sudo apt install -y nodejs npm nginx
 cd /var/www && git clone <repo> sooq && cd sooq
+export ADMIN_PASSWORD='your-unique-password'
 npm start   # for testing
 ```
 
@@ -63,11 +66,14 @@ server {
         proxy_pass http://127.0.0.1:3000;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
     }
 }
 ```
 
 Then enable free HTTPS with `sudo certbot --nginx -d sooq.example.com`.
+
+If the app is reachable only through nginx and nginx overwrites `X-Forwarded-For`, set `TRUST_PROXY=true` so login throttling can use the visitor's address. Do not enable this when clients can connect directly to the Node.js server.
 
 ---
 
@@ -75,7 +81,7 @@ Then enable free HTTPS with `sudo certbot --nginx -d sooq.example.com`.
 
 ```bash
 docker build -t sooq .
-docker run -d -p 3000:3000 -v "$(pwd)/data:/app/data" --name sooq sooq
+docker run -d -p 3000:3000 -e ADMIN_PASSWORD='your-unique-password' -v "$(pwd)/data:/app/data" --name sooq sooq
 ```
 
 The `-v` option mounts the `data` folder outside the container so your data persists.
@@ -84,7 +90,7 @@ The `-v` option mounts the `data` folder outside the container so your data pers
 
 ## Post-deployment checklist
 
-- [ ] Change the admin password in Settings
+- [ ] Set a unique `ADMIN_PASSWORD` of at least 12 characters in the deployment environment
 - [ ] Set the correct store name
 - [ ] Set the correct InstaPay and Vodafone Cash details
 - [ ] Set the WhatsApp number in international format (2010… without the `+`)

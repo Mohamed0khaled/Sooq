@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>لوحة التحكم — sooq</title>
-<meta name="robots" content="noindex">
+<meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -35,7 +35,7 @@
         </div>
         <button class="btn btn-primary btn-block" type="submit">دخول</button>
       </form>
-      <p class="hint mt-16">أول مرة؟ كلمة السر الافتراضية <b>admin1234</b> — غيّرها من تبويب الإعدادات.</p>
+      <p class="hint mt-16">كلمة السر الأولية تُضبط في متغير البيئة ADMIN_PASSWORD، ويجب ألا تقل عن 12 حرفًا.</p>
     </div>
   </section>
 
@@ -168,7 +168,7 @@
             </div>
             <div class="field">
               <label class="label" for="pwNew">كلمة السر الجديدة</label>
-              <input class="input" id="pwNew" type="password" autocomplete="new-password" minlength="6">
+              <input class="input" id="pwNew" type="password" autocomplete="new-password" minlength="12">
             </div>
             <button class="btn btn-ghost btn-block" type="submit">تغيير كلمة السر</button>
           </form>
