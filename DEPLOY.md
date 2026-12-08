@@ -89,7 +89,7 @@ The `-v` option mounts the `data` folder outside the container so your data pers
 - [ ] Set the correct InstaPay and Vodafone Cash details
 - [ ] Set the WhatsApp number in international format (2010… without the `+`)
 - [ ] Configure the shipping fee and free-shipping threshold
-- [ ] Delete the demo products and add your own products and images
+- [ ] Add your products and images to the empty catalog
 - [ ] Place a test order from a phone and verify it appears in the admin dashboard
 - [ ] Back up `data/` after the first real order
 

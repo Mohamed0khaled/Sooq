@@ -84,13 +84,13 @@
     <!-- المنتجات -->
     <div id="tab-products" class="hidden">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap">
-        <p class="small muted" style="margin:0">دي منتجات تجريبية للتجربة — امسحها وضيف منتجاتك.</p>
+        <p class="small muted" style="margin:0">أضف المنتجات التي ترغب في عرضها في المتجر.</p>
         <button class="btn btn-primary btn-sm" id="addProductBtn" type="button">+ منتج جديد</button>
       </div>
       <div class="table-wrap">
         <table class="table">
           <thead>
-            <tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>المخزون</th><th>ظاهر؟</th><th></th></tr>
+            <tr><th>المنتج</th><th>السعر</th><th>المخزون</th><th>ظاهر؟</th><th></th></tr>
           </thead>
           <tbody id="productsBody"></tbody>
         </table>
@@ -195,16 +195,9 @@
       <button class="icon-btn" type="button" data-close>✕</button>
     </div>
     <form id="productForm">
-      <div class="form-row">
-        <div class="field">
-          <label class="label" for="pTitle">اسم المنتج</label>
-          <input class="input" id="pTitle" maxlength="120">
-        </div>
-        <div class="field">
-          <label class="label" for="pCategory">القسم</label>
-          <input class="input" id="pCategory" list="catList" maxlength="40" placeholder="إلكترونيات، ملابس…">
-          <datalist id="catList"></datalist>
-        </div>
+      <div class="field">
+        <label class="label" for="pTitle">اسم المنتج</label>
+        <input class="input" id="pTitle" maxlength="120">
       </div>
       <div class="form-row">
         <div class="field">

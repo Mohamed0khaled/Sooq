@@ -190,8 +190,6 @@
   async function loadProducts() {
     const data = await api('/api/admin/products');
     products = data.products;
-    const cats = [...new Set(products.map((p) => p.category).filter(Boolean))];
-    $('catList').innerHTML = cats.map((c) => `<option value="${App.esc(c)}"></option>`).join('');
 
     $('productsBody').innerHTML = products.map((p) => `
       <tr>
@@ -201,7 +199,6 @@
             <span>${App.esc(p.title)}</span>
           </div>
         </td>
-        <td class="small muted">${App.esc(p.category || '—')}</td>
         <td style="font-weight:600;white-space:nowrap">${App.money(p.price)}</td>
         <td>${p.stock > 3 ? p.stock : `<span style="color:var(--warn);font-weight:600">${p.stock}</span>`}</td>
         <td>${p.active ? '<span class="status-pill status-delivered">ظاهر</span>' : '<span class="status-pill">مخفي</span>'}</td>
@@ -233,7 +230,6 @@
     const p = id ? products.find((x) => x.id === id) : null;
     $('productModalTitle').textContent = p ? 'تعديل المنتج' : 'منتج جديد';
     $('pTitle').value = p ? p.title : '';
-    $('pCategory').value = p ? p.category : '';
     $('pPrice').value = p ? p.price : '';
     $('pOldPrice').value = p && p.oldPrice ? p.oldPrice : '';
     $('pStock').value = p ? p.stock : 0;
@@ -291,7 +287,6 @@
     e.preventDefault();
     const payload = {
       title: $('pTitle').value.trim(),
-      category: $('pCategory').value.trim(),
       price: Number($('pPrice').value),
       oldPrice: Number($('pOldPrice').value) || 0,
       stock: Number($('pStock').value) || 0,

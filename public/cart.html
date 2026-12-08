@@ -97,7 +97,7 @@
         </a>
         <div>
           <h3 class="cart-title"><a href="/product.html?id=${encodeURIComponent(p.id)}">${App.esc(p.title)}</a></h3>
-          <div class="cart-meta">${App.money(p.price)} للقطعة${p.category ? ' · ' + App.esc(p.category) : ''}</div>
+          <div class="cart-meta">${App.money(p.price)} للقطعة</div>
           <div class="cart-meta" style="margin-top:2px;color:var(--danger);font-size:12.5px">${qty > p.stock ? 'الكمية المتاحة ' + p.stock + ' بس' : ''}</div>
         </div>
         <div class="cart-side">

@@ -43,7 +43,7 @@
   </div>
 
   <section id="relatedWrap" class="hidden">
-    <div class="section-head"><h2>منتجات تانية في نفس القسم</h2></div>
+    <div class="section-head"><h2>منتجات تانية</h2></div>
     <div class="grid" id="related"></div>
   </section>
 </main>
@@ -88,7 +88,6 @@
           <img src="${App.esc(p.image || '/img/placeholder.svg')}" alt="${App.esc(p.title)}">
         </div>
         <div>
-          ${p.category ? `<div class="p-cat">${App.esc(p.category)}</div>` : ''}
           <h1 class="p-title">${App.esc(p.title)}</h1>
           <div class="price-row">
             <span class="p-price">${App.money(p.price)}</span>
@@ -136,7 +135,7 @@
   async function loadRelated(p) {
     try {
       const data = await API.get('/api/products');
-      const list = data.products.filter((x) => x.id !== p.id && (!p.category || x.category === p.category)).slice(0, 4);
+      const list = data.products.filter((x) => x.id !== p.id).slice(0, 4);
       if (!list.length) return;
       document.getElementById('related').innerHTML = list.map(App.productCard).join('');
       App.bindAddButtons(document.getElementById('related'));

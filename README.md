@@ -21,7 +21,7 @@ Default password: `admin1234` (change it immediately from the Settings tab).
 ## What's included
 
 **For customers**
-- Home page with all products, search, and categories
+- Home page with a single product catalog and search
 - Product pages with images, descriptions, prices, discounts, quantity selection, and stock status
 - Shopping cart with quantity editing, shipping calculations, and free shipping above a configurable threshold
 - Checkout with customer details, address, notes, and payment method selection
@@ -55,9 +55,7 @@ In **Admin Dashboard → Settings**:
 | Shipping fee | EGP 50 (free above EGP 1,500) |
 | Admin password | `admin1234` |
 
-In **Admin Dashboard → Products**, delete the 12 demo products and add your own.
-
-> The included products are **examples** with temporary SVG illustrations. Upload your own product photos to replace them.
+In **Admin Dashboard → Products**, add your products. The catalog starts empty.
 
 ---
 
@@ -66,7 +64,7 @@ In **Admin Dashboard → Products**, delete the 12 demo products and add your ow
 - All store data (products, orders, and settings) is stored in **`data/db.json`**.
 - Uploaded product images are stored in **`data/uploads/`**.
 - To back up the store, copy both of these.
-- If you delete `data/db.json`, the server will create a new file containing the demo products.
+- If you delete `data/db.json`, the server will create a new file with an empty product catalog.
 
 ---
 

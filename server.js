@@ -49,122 +49,12 @@ function verifyPassword(pw, stored) {
 /*  البيانات الافتراضية                                               */
 /* ------------------------------------------------------------------ */
 
-const SEED_PRODUCTS = [
-  {
-    "title": "سماعات بلوتوث لاسلكية",
-    "price": 1250,
-    "oldPrice": 1500,
-    "category": "إلكترونيات",
-    "image": "/img/p1.svg",
-    "stock": 14,
-    "description": "سماعات لاسلكية ببلوتوث 5.3، عزل للضوضاء، وشحن بيقعد لحد 24 ساعة مع العلبة.\nمتوفر بالأسود والأبيض — اكتب اللون اللي تحبه في الملاحظات."
-  },
-  {
-    "title": "باور بانك 20000 mAh",
-    "price": 890,
-    "oldPrice": 0,
-    "category": "إلكترونيات",
-    "image": "/img/p2.svg",
-    "stock": 9,
-    "description": "شحن سريع 22.5W، منفذين USB ومنفذ Type-C، وشاشة صغيرة بتوريك نسبة الشحن."
-  },
-  {
-    "title": "ساعة ذكية",
-    "price": 1750,
-    "oldPrice": 1990,
-    "category": "إلكترونيات",
-    "image": "/img/p3.svg",
-    "stock": 6,
-    "description": "شاشة AMOLED، متابعة نبض ونوم وخطوات، مقاومة للماء IP68، وبطارية 7 أيام."
-  },
-  {
-    "title": "كابل شحن Type-C مضفر",
-    "price": 150,
-    "oldPrice": 0,
-    "category": "إلكترونيات",
-    "image": "/img/p4.svg",
-    "stock": 60,
-    "description": "طول متر، شحن سريع 60W، جسم نايلون مضفر بيتحمل اللف والدوران."
-  },
-  {
-    "title": "تيشيرت قطن أوفر سايز",
-    "price": 450,
-    "oldPrice": 550,
-    "category": "ملابس",
-    "image": "/img/p5.svg",
-    "stock": 22,
-    "description": "قطن 100%، قصّة واسعة، مقاسات M / L / XL. الغسيل مش بيغيّر اللون."
-  },
-  {
-    "title": "هودي شتوي",
-    "price": 850,
-    "oldPrice": 0,
-    "category": "ملابس",
-    "image": "/img/p6.svg",
-    "stock": 8,
-    "description": "قماش ميلتون ثقيل، جيب أمامي، ومقاسات من M لـ XXL."
-  },
-  {
-    "title": "حقيبة لابتوب 15 بوصة",
-    "price": 690,
-    "oldPrice": 790,
-    "category": "إكسسوارات",
-    "image": "/img/p7.svg",
-    "stock": 5,
-    "description": "حقيبة مبطّنة بجيب داخلي للشاحن، مقاومة للماء بشكل خفيف، وسحاب معدني."
-  },
-  {
-    "title": "كوب سيراميك",
-    "price": 180,
-    "oldPrice": 0,
-    "category": "منزل ومطبخ",
-    "image": "/img/p8.svg",
-    "stock": 40,
-    "description": "كوب سيراميك 350 مل، طبعة ثابتة مش بتسيح في الغسيل، وآمن في الميكروويف."
-  },
-  {
-    "title": "طقم توابل ستانلس 3 قطع",
-    "price": 340,
-    "oldPrice": 0,
-    "category": "منزل ومطبخ",
-    "image": "/img/p9.svg",
-    "stock": 12,
-    "description": "3 برطمانات ستانلس بغطا محكم، مناسبة للتوابل والبن."
-  },
-  {
-    "title": "نوت بوك A5 سلك",
-    "price": 120,
-    "oldPrice": 0,
-    "category": "أدوات مكتبية",
-    "image": "/img/p10.svg",
-    "stock": 35,
-    "description": "120 ورقة مسطرة، غلاف مقوى، ورق 80 جرام مش بيشف."
-  },
-  {
-    "title": "استيكرات لابتوب",
-    "price": 90,
-    "oldPrice": 0,
-    "category": "أدوات مكتبية",
-    "image": "/img/p11.svg",
-    "stock": 50,
-    "description": "طقم 12 استيكر مقاوم للماء، سهل التشيل من غير ما يسيب أثر."
-  },
-  {
-    "title": "دمبل 5 كجم (زوج)",
-    "price": 950,
-    "oldPrice": 0,
-    "category": "رياضة",
-    "image": "/img/p12.svg",
-    "stock": 4,
-    "description": "زوج دمبل مغطى بالبلاستيك، مقبض مانع للانزلاق، مناسب للتمرين في البيت."
-  }
-];
-
 function seedDb() {
   return {
+    catalogVersion: 1,
     settings: {
       siteName: 'sooq',
-      tagline: 'Shop electronics, clothing, home goods, and more, with delivery across Egypt.',
+      tagline: 'منتجات مختارة وتوصيل لباب بيتك.',
       currency: 'ج.م',
       shippingFee: 50,
       freeShippingOver: 1500,
@@ -175,12 +65,7 @@ function seedDb() {
       codNote: 'الدفع كاش للمندوب وقت التسليم.',
       adminPasswordHash: hashPassword(DEFAULT_PASSWORD),
     },
-    products: SEED_PRODUCTS.map((p) => ({
-      id: crypto.randomUUID(),
-      active: true,
-      createdAt: new Date().toISOString(),
-      ...p,
-    })),
+    products: [],
     orders: [],
   };
 }
@@ -195,6 +80,11 @@ function loadDb() {
   db.settings = db.settings || {};
   db.products = db.products || [];
   db.orders = db.orders || [];
+  if (db.catalogVersion !== 1) {
+    db.catalogVersion = 1;
+    db.products = [];
+    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2));
+  }
   return db;
 }
 
@@ -361,7 +251,6 @@ function publicProduct(p) {
     title: p.title,
     price: Number(p.price),
     oldPrice: Number(p.oldPrice) || 0,
-    category: p.category || '',
     image: p.image || '',
     description: p.description || '',
     stock: Number(p.stock) || 0,
@@ -670,7 +559,6 @@ function sanitizeProduct(body) {
     title: title.slice(0, 120),
     price: Math.round(price * 100) / 100,
     oldPrice: Math.max(0, Number(b.oldPrice) || 0),
-    category: String(b.category || '').trim().slice(0, 40),
     image: String(b.image || '').trim().slice(0, 500),
     description: String(b.description || '').trim().slice(0, 3000),
     stock: Math.max(0, parseInt(b.stock, 10) || 0),

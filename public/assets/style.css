@@ -233,35 +233,6 @@ button, input, select, textarea { font-family: inherit; }
 
 .search .btn { height: 46px; }
 
-/* ---------------- الأقسام ---------------- */
-
-.chips {
-  display: flex;
-  gap: 8px;
-  overflow-x: auto;
-  padding: 6px 0 10px;
-  scrollbar-width: none;
-}
-
-.chips::-webkit-scrollbar { display: none; }
-
-.chip {
-  white-space: nowrap;
-  padding: 9px 17px;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  background: #fff;
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.15s, border-color 0.15s, color 0.15s;
-}
-
-.chip:hover { border-color: var(--ink); }
-
-.chip.active { background: var(--ink); border-color: var(--ink); color: #fff; }
-
 .section-head {
   display: flex;
   align-items: baseline;
@@ -328,8 +299,6 @@ button, input, select, textarea { font-family: inherit; }
 
 .card-body { padding: 13px 14px 15px; display: flex; flex-direction: column; gap: 5px; flex: 1; }
 
-.card-cat { font-size: 12px; color: var(--muted); }
-
 .card-title {
   font-size: 14.5px;
   font-weight: 600;
@@ -379,8 +348,6 @@ button, input, select, textarea { font-family: inherit; }
 }
 
 .p-media img { width: 100%; height: 100%; object-fit: cover; }
-
-.p-cat { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
 
 .p-title { font-size: clamp(24px, 3vw, 32px); line-height: 1.25; letter-spacing: -0.02em; margin: 0 0 12px; }
 

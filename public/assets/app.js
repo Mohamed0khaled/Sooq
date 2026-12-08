@@ -132,7 +132,6 @@ const App = {
           ${out ? '<span class="badge-out">خلص</span>' : ''}
         </a>
         <div class="card-body">
-          ${p.category ? `<span class="card-cat">${App.esc(p.category)}</span>` : ''}
           <h3 class="card-title"><a href="/product.html?id=${encodeURIComponent(p.id)}">${App.esc(p.title)}</a></h3>
           <div class="card-foot">
             <div class="price-row">

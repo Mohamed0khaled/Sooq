@@ -35,17 +35,15 @@
 <main class="container">
   <section class="hero">
     <h1>كل حاجة محتاجها،<br>من أول الطلب لحد باب البيت.</h1>
-    <p data-tagline>Shop a curated range of products with delivery across Egypt.</p>
+    <p data-tagline>منتجات مختارة وتوصيل لباب بيتك.</p>
     <form class="search" id="searchForm">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#6f6875" stroke-width="2" stroke-linecap="round">
         <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
       </svg>
-      <input id="searchInput" type="search" placeholder="دوّر على منتج… سماعات، تيشيرت، كوب" autocomplete="off">
+      <input id="searchInput" type="search" placeholder="دوّر على منتج…" autocomplete="off">
       <button class="btn btn-primary" type="submit">بحث</button>
     </form>
   </section>
-
-  <div class="chips" id="chips"></div>
 
   <div class="section-head">
     <h2 id="listTitle">المنتجات</h2>
@@ -54,9 +52,9 @@
 
   <div class="grid" id="grid"></div>
   <div id="empty" class="empty hidden">
-    <h3>مفيش نتايج</h3>
-    <p>جرّب كلمة تانية أو شوف كل الأقسام.</p>
-    <button class="btn btn-ghost" type="button" id="resetBtn">شوف كل المنتجات</button>
+    <h3>لسه مفيش منتجات</h3>
+    <p>المنتجات هتظهر هنا قريبًا.</p>
+    <button class="btn btn-ghost" type="button" id="resetBtn" hidden>شوف كل المنتجات</button>
   </div>
 </main>
 
@@ -75,45 +73,29 @@
 <script>
 (function () {
   let all = [];
-  let cat = 'الكل';
   let q = '';
 
   const grid = document.getElementById('grid');
-  const chips = document.getElementById('chips');
   const empty = document.getElementById('empty');
   const countText = document.getElementById('countText');
   const listTitle = document.getElementById('listTitle');
 
-  function renderChips() {
-    const counts = {};
-    all.forEach((p) => { if (p.category) counts[p.category] = (counts[p.category] || 0) + 1; });
-    const cats = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
-    const items = ['الكل'].concat(cats);
-    chips.innerHTML = items.map((c) =>
-      `<button class="chip${c === cat ? ' active' : ''}" type="button" data-cat="${App.esc(c)}">${App.esc(c)}${c === 'الكل' ? '' : ` <span style="opacity:.55">${counts[c]}</span>`}</button>`
-    ).join('');
-    chips.querySelectorAll('[data-cat]').forEach((b) => {
-      b.addEventListener('click', () => {
-        cat = b.getAttribute('data-cat');
-        renderChips();
-        render();
-      });
-    });
-  }
-
   function render() {
     const term = q.trim().toLowerCase();
-    const list = all.filter((p) => {
-      const okCat = cat === 'الكل' || p.category === cat;
-      const okQ = !term || (p.title + ' ' + p.category + ' ' + p.description).toLowerCase().includes(term);
-      return okCat && okQ;
-    });
+    const list = all.filter((p) =>
+      !term || (p.title + ' ' + p.description).toLowerCase().includes(term)
+    );
     grid.innerHTML = list.map(App.productCard).join('');
     App.bindAddButtons(grid);
     empty.classList.toggle('hidden', list.length > 0);
     grid.classList.toggle('hidden', list.length === 0);
     countText.textContent = list.length ? list.length + ' منتج' : '';
-    listTitle.textContent = term ? 'نتايج البحث' : (cat === 'الكل' ? 'كل المنتجات' : cat);
+    listTitle.textContent = term ? 'نتايج البحث' : 'المنتجات';
+    empty.querySelector('h3').textContent = all.length ? 'مفيش نتايج' : 'لسه مفيش منتجات';
+    empty.querySelector('p').textContent = all.length
+      ? 'جرّب كلمة تانية.'
+      : 'المنتجات هتظهر هنا قريبًا.';
+    document.getElementById('resetBtn').hidden = !all.length || !term;
   }
 
   document.getElementById('searchForm').addEventListener('submit', (e) => {
@@ -129,9 +111,8 @@
   });
 
   document.getElementById('resetBtn').addEventListener('click', () => {
-    q = ''; cat = 'الكل';
+    q = '';
     document.getElementById('searchInput').value = '';
-    renderChips();
     render();
   });
 
@@ -145,7 +126,6 @@
     try {
       const data = await API.get('/api/products');
       all = data.products;
-      renderChips();
       render();
     } catch (err) {
       grid.innerHTML = '';
