@@ -1,114 +1,114 @@
-# sooq — متجر إلكتروني جاهز
+# Sooq — Ready-to-Use Online Store
 
-متجر كامل بيشتغل من غير أي مكتبات خارجية: منتجات، صفحة لكل منتج، سلة، أوردرات، ولوحة تحكم تدير منها كل حاجة.
-
----
-
-## التشغيل في 3 خطوات
-
-1. نزّل **Node.js** (نسخة 18 أو أحدث) من [nodejs.org](https://nodejs.org) — دوس Next Next Finish.
-2. افتح فولدر المشروع:
-   - **ويندوز:** دبل كليك على `start.bat`
-   - **ماك / لينكس:** من التيرمنال `npm start`
-3. افتح المتصفح على: **http://localhost:3000**
-
-لوحة التحكم: **http://localhost:3000/admin.html**
-كلمة السر الافتراضية: `admin1234` (غيّرها فورًا من تبويب الإعدادات)
+A complete online store that runs without any external libraries. It includes a product catalog, individual product pages, a shopping cart, order management, and an admin dashboard.
 
 ---
 
-## إيه اللي جوه
+## Get started in 3 steps
 
-**للعميل**
-- الصفحة الرئيسية: كل المنتجات + بحث + أقسام
-- صفحة منتج: صورة، وصف، سعر، خصم، كمية، حالة المخزون
-- السلة: تعديل الكمية، حساب الشحن، شحن مجاني فوق حد معيّن
-- إتمام الطلب: اسم، موبايل، محافظة، عنوان، ملاحظات، وطريقة الدفع
-- تأكيد الأوردر: رقم أوردر + تعليمات الدفع + زرار واتساب
-- تتبّع أوردر برقم الأوردر والموبايل
+1. Install **Node.js** (version 18 or later) from [nodejs.org](https://nodejs.org).
+2. Open the project folder:
+   - **Windows:** Double-click `start.bat`.
+   - **macOS / Linux:** Run `npm start` in a terminal.
+3. Open **http://localhost:3000** in your browser.
 
-**للإدارة (لوحة التحكم)**
-- إضافة / تعديل / مسح منتجات (مع رفع صورة من الجهاز أو لينك)
-- عرض الأوردرات وتغيير حالتها: جديد → تم التأكيد → تم الشحن → تم التسليم (أو ملغي)
-- إحصائيات: عدد الأوردرات، الأوردرات الجديدة، إجمالي المبيعات، مخزون قرب يخلص
-- إعدادات المتجر: الاسم، الوصف، العملة، الشحن، أرقام الدفع، رقم الواتساب، طرق الدفع المتاحة
-- تغيير كلمة سر اللوحة
+Admin dashboard: **http://localhost:3000/admin.html**
 
-**ورا الكواليس**
-- المخزون بيقلّ تلقائيًا مع كل أوردر، وبيرجع تاني لو الأوردر اتلغى
-- الأسعار والإجماليات بتتحسب في السيرفر، مش في المتصفح (محدش يقدر يعدّل السعر من عنده)
-- الدخول للوحة محمي بكلمة سر + جلسة 12 ساعة
+Default password: `admin1234` (change it immediately from the Settings tab).
 
 ---
 
-## أول حاجات تغيّرها قبل ما تنزّل الموقع
+## What's included
 
-من **لوحة التحكم → الإعدادات**:
+**For customers**
+- Home page with all products, search, and categories
+- Product pages with images, descriptions, prices, discounts, quantity selection, and stock status
+- Shopping cart with quantity editing, shipping calculations, and free shipping above a configurable threshold
+- Checkout with customer details, address, notes, and payment method selection
+- Order confirmation with an order number, payment instructions, and a WhatsApp link
+- Order tracking by order number and phone number
 
-| الحاجة | القيمة الحالية (مؤقتة) |
+**For administrators**
+- Add, edit, and delete products; upload an image or provide an image URL
+- View orders and update their status: New → Confirmed → Shipped → Delivered (or Cancelled)
+- Dashboard statistics for total orders, new orders, sales, and low stock
+- Store settings for the name, description, currency, shipping, payment details, WhatsApp number, and available payment methods
+- Change the admin password
+
+**Behind the scenes**
+- Stock is reduced automatically when an order is placed and restored if the order is cancelled
+- Prices and totals are calculated on the server, not in the browser
+- The admin dashboard is password-protected, with 12-hour sessions
+
+---
+
+## Update these settings before launch
+
+In **Admin Dashboard → Settings**:
+
+| Setting | Current temporary value |
 |---|---|
-| اسم الموقع | `sooq` |
-| رقم الواتساب | 201227277205 |
-| حساب انستاباي | `sooq@instapay` |
-| رقم فودافون كاش | `010 0000 0000` |
-| سعر الشحن | 50 ج.م (مجاني فوق 1500) |
-| كلمة سر اللوحة | `admin1234` |
+| Store name | `sooq` |
+| WhatsApp number | 201227277205 |
+| InstaPay account | `sooq@instapay` |
+| Vodafone Cash number | `010 0000 0000` |
+| Shipping fee | EGP 50 (free above EGP 1,500) |
+| Admin password | `admin1234` |
 
-من **لوحة التحكم → المنتجات**: امسح الـ 12 منتج التجريبيين وضيف منتجاتك.
+In **Admin Dashboard → Products**, delete the 12 demo products and add your own.
 
-> المنتجات اللي جوه دلوقتي **أمثلة** بصور مؤقتة (رسومات SVG) عشان تشوف الشكل النهائي. أول ما ترفع صور منتجاتك الحقيقية هتتحل مكانها.
-
----
-
-## البيانات والنسخ الاحتياطي
-
-- كل حاجة (منتجات، أوردرات، إعدادات) في ملف واحد: **`data/db.json`**
-- صور المنتجات المرفوعة في: **`data/uploads/`**
-- النسخة الاحتياطية = انسخ الاتنين دول. مش أكتر.
-- لو مسحت `data/db.json`، السيرفر هيعمل ملف جديد بالمنتجات التجريبية.
+> The included products are **examples** with temporary SVG illustrations. Upload your own product photos to replace them.
 
 ---
 
-## شكل المشروع
+## Data and backups
+
+- All store data (products, orders, and settings) is stored in **`data/db.json`**.
+- Uploaded product images are stored in **`data/uploads/`**.
+- To back up the store, copy both of these.
+- If you delete `data/db.json`, the server will create a new file containing the demo products.
+
+---
+
+## Project structure
 
 ```
 store/
-├── server.js            ← السيرفر (Node، من غير مكتبات)
+├── server.js            ← Node.js server (no external libraries)
 ├── package.json
-├── start.bat            ← تشغيل على ويندوز
-├── start.sh             ← تشغيل على ماك/لينكس
+├── start.bat            ← Start on Windows
+├── start.sh             ← Start on macOS / Linux
 ├── data/
-│   ├── db.json          ← كل البيانات
-│   └── uploads/         ← صور المنتجات المرفوعة
+│   ├── db.json          ← All store data
+│   └── uploads/         ← Uploaded product images
 └── public/
-    ├── index.html       ← المنتجات
-    ├── product.html     ← صفحة المنتج
-    ├── cart.html        ← السلة
-    ├── checkout.html    ← إتمام الطلب
-    ├── order.html       ← تأكيد/تتبّع الأوردر
-    ├── admin.html       ← لوحة التحكم
+    ├── index.html       ← Product catalog
+    ├── product.html     ← Product page
+    ├── cart.html        ← Shopping cart
+    ├── checkout.html    ← Checkout
+    ├── order.html       ← Order confirmation / tracking
+    ├── admin.html       ← Admin dashboard
     └── assets/
-        ├── style.css    ← كل الألوان والستايل هنا
-        ├── app.js       ← كود مشترك (السلة، الأسعار)
-        └── admin.js     ← كود لوحة التحكم
+        ├── style.css    ← Site colors and styling
+        ├── app.js       ← Shared code (cart, prices)
+        └── admin.js     ← Admin dashboard code
 ```
 
-عايز تغيّر الألوان؟ افتح `public/assets/style.css` وغيّر المتغيرات في أول الملف (`--accent` مثلًا).
+To change the colors, edit the variables at the top of `public/assets/style.css` (for example, `--accent`).
 
 ---
 
-## الدفع — إزاي شغال
+## Payments
 
-الموقع **مش** فيه بوابة دفع أونلاين (فيزا/ماستر). الطرق المتاحة:
+The site does **not** include an online card-payment gateway (Visa / Mastercard). Available methods are:
 
-1. **الدفع عند الاستلام** — العميل بيدفع للمندوب.
-2. **انستاباي / فودافون كاش** — العميل بيحوّل، وبيوصلك إشعار التحويل، وانت بتغيّر حالة الأوردر لـ «تم التأكيد» بعد ما تتأكد.
+1. **Cash on delivery** — The customer pays the courier.
+2. **InstaPay / Vodafone Cash** — The customer transfers the payment. After verifying the transfer, update the order status to Confirmed.
 
-لو حبيت بعدين تضيف دفع بالفيزا، ده محتاج حساب تاجر عند **Paymob** أو **Fawry** (مصر) وربط API — قولّي وأنا أضيفه.
+To add card payments later, you will need a merchant account with **Paymob** or **Fawry** (Egypt) and an API integration.
 
 ---
 
-## النشر على الإنترنت
+## Deploy online
 
-شوف ملف **`DEPLOY.md`** — فيه خطوات النشر على Render / Railway / سيرفر خاص، وأهم حاجة: لازم **disk ثابت** عشان البيانات والصور متضيعش.
-# Sooq
+See **`DEPLOY.md`** for instructions on deploying to Render, Railway, or a private server. Most importantly, use a **persistent disk** so your data and images are not lost.
