@@ -1,0 +1,13 @@
+{
+  "name": "simple-store",
+  "version": "1.0.0",
+  "private": true,
+  "description": "متجر بسيط وكامل: منتجات، صفحة منتج، سلة، أوردرات، لوحة تحكم",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>لوحة التحكم — sooq</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/"><span data-site-name>sooq</span><span class="dot">.</span></a>
+    <div style="display:flex;gap:8px;align-items:center">
+      <a class="btn btn-ghost btn-sm" href="/">الموقع</a>
+      <button class="btn btn-ghost btn-sm hidden" id="logoutBtn" type="button">خروج</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+
+  <section id="loginView" class="login-wrap">
+    <div class="panel">
+      <h3>دخول لوحة التحكم</h3>
+      <form id="loginForm">
+        <div class="field">
+          <label class="label" for="pw">كلمة السر</label>
+          <input class="input" id="pw" type="password" autocomplete="current-password" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary btn-block" type="submit">دخول</button>
+      </form>
+      <p class="hint mt-16">أول مرة؟ كلمة السر الافتراضية <b>admin1234</b> — غيّرها من تبويب الإعدادات.</p>
+    </div>
+  </section>
+
+  <section id="panelView" class="hidden">
+    <div class="admin-top">
+      <div>
+        <h1 style="font-size:23px;margin:0;letter-spacing:-.01em">لوحة التحكم</h1>
+        <p class="small muted" style="margin:2px 0 0">إدارة المنتجات والأوردرات</p>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" data-tab="orders" type="button">الأوردرات</button>
+      <button class="tab" data-tab="products" type="button">المنتجات</button>
+      <button class="tab" data-tab="settings" type="button">الإعدادات</button>
+    </div>
+
+    <!-- الأوردرات -->
+    <div id="tab-orders">
+      <div class="stats" id="stats"></div>
+      <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap">
+        <select class="select" id="statusFilter" style="max-width:200px;height:44px">
+          <option value="">كل الحالات</option>
+          <option value="new">جديد</option>
+          <option value="confirmed">تم التأكيد</option>
+          <option value="shipped">تم الشحن</option>
+          <option value="delivered">تم التسليم</option>
+          <option value="cancelled">ملغي</option>
+        </select>
+        <input class="input" id="orderSearch" placeholder="دوّر برقم الأوردر أو الموبايل" style="max-width:300px;height:44px">
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>الأوردر</th><th>التاريخ</th><th>العميل</th><th>الموبايل</th>
+              <th>الإجمالي</th><th>الدفع</th><th>الحالة</th><th></th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+      <p class="small muted mt-16" id="ordersEmpty" hidden>مفيش أوردرات لسه.</p>
+    </div>
+
+    <!-- المنتجات -->
+    <div id="tab-products" class="hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;gap:10px;flex-wrap:wrap">
+        <p class="small muted" style="margin:0">دي منتجات تجريبية للتجربة — امسحها وضيف منتجاتك.</p>
+        <button class="btn btn-primary btn-sm" id="addProductBtn" type="button">+ منتج جديد</button>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th>المنتج</th><th>القسم</th><th>السعر</th><th>المخزون</th><th>ظاهر؟</th><th></th></tr>
+          </thead>
+          <tbody id="productsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- الإعدادات -->
+    <div id="tab-settings" class="hidden">
+      <div class="admin-grid">
+        <form class="panel" id="settingsForm">
+          <h3>إعدادات المتجر</h3>
+          <div class="field">
+            <label class="label" for="sName">اسم الموقع</label>
+            <input class="input" id="sName" maxlength="60">
+          </div>
+          <div class="field">
+            <label class="label" for="sTagline">الوصف القصير</label>
+            <input class="input" id="sTagline" maxlength="160">
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label class="label" for="sCurrency">العملة</label>
+              <input class="input" id="sCurrency" maxlength="10">
+            </div>
+            <div class="field">
+              <label class="label" for="sWhats">رقم واتساب (بصيغة دولية)</label>
+              <input class="input" id="sWhats" placeholder="201227277205" style="direction:ltr;text-align:left">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label class="label" for="sShip">سعر الشحن</label>
+              <input class="input" id="sShip" type="number" min="0" step="1">
+            </div>
+            <div class="field">
+              <label class="label" for="sFree">شحن مجاني فوق (0 = مقفول)</label>
+              <input class="input" id="sFree" type="number" min="0" step="1">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label class="label" for="sInsta">رقم / حساب انستاباي</label>
+              <input class="input" id="sInsta" style="direction:ltr;text-align:left">
+            </div>
+            <div class="field">
+              <label class="label" for="sVodafone">رقم فودافون كاش</label>
+              <input class="input" id="sVodafone" style="direction:ltr;text-align:left">
+            </div>
+          </div>
+          <div class="field">
+            <label class="label" for="sCod">ملاحظة الدفع عند الاستلام</label>
+            <input class="input" id="sCod" maxlength="200">
+          </div>
+          <div class="field">
+            <span class="label">طرق الدفع المتاحة</span>
+            <label class="small" style="display:flex;gap:8px;align-items:center;margin-top:4px">
+              <input type="checkbox" id="pCod"> الدفع عند الاستلام
+            </label>
+            <label class="small" style="display:flex;gap:8px;align-items:center">
+              <input type="checkbox" id="pInsta"> انستاباي
+            </label>
+            <label class="small" style="display:flex;gap:8px;align-items:center">
+              <input type="checkbox" id="pVodafone"> فودافون كاش
+            </label>
+          </div>
+          <button class="btn btn-primary btn-block" type="submit">حفظ الإعدادات</button>
+        </form>
+
+        <div>
+          <form class="panel" id="passwordForm">
+            <h3>تغيير كلمة السر</h3>
+            <div class="field">
+              <label class="label" for="pwCur">كلمة السر الحالية</label>
+              <input class="input" id="pwCur" type="password" autocomplete="current-password">
+            </div>
+            <div class="field">
+              <label class="label" for="pwNew">كلمة السر الجديدة</label>
+              <input class="input" id="pwNew" type="password" autocomplete="new-password" minlength="6">
+            </div>
+            <button class="btn btn-ghost btn-block" type="submit">تغيير كلمة السر</button>
+          </form>
+
+          <div class="panel mt-16">
+            <h3>ملاحظات سريعة</h3>
+            <p class="small muted" style="margin:0;line-height:1.9">
+              • الأوردرات بتتحفظ في ملف <span style="direction:ltr;display:inline-block">data/db.json</span> — خد نسخة منه كل فترة.<br>
+              • لو غيّرت كلمة السر، هتحتاج تسجل دخول تاني.<br>
+              • التحويلات (انستاباي / فودافون كاش) بتتأكد يدوي: بتبص على التحويل وبتغيّر حالة الأوردر لـ «تم التأكيد».
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- مودال المنتج -->
+<div class="modal" id="productModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3 id="productModalTitle">منتج جديد</h3>
+      <button class="icon-btn" type="button" data-close>✕</button>
+    </div>
+    <form id="productForm">
+      <div class="form-row">
+        <div class="field">
+          <label class="label" for="pTitle">اسم المنتج</label>
+          <input class="input" id="pTitle" maxlength="120">
+        </div>
+        <div class="field">
+          <label class="label" for="pCategory">القسم</label>
+          <input class="input" id="pCategory" list="catList" maxlength="40" placeholder="إلكترونيات، ملابس…">
+          <datalist id="catList"></datalist>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label class="label" for="pPrice">السعر</label>
+          <input class="input" id="pPrice" type="number" min="0" step="1">
+        </div>
+        <div class="field">
+          <label class="label" for="pOldPrice">السعر قبل الخصم (اختياري)</label>
+          <input class="input" id="pOldPrice" type="number" min="0" step="1">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label class="label" for="pStock">المخزون</label>
+          <input class="input" id="pStock" type="number" min="0" step="1">
+        </div>
+        <div class="field">
+          <label class="label" for="pActive">ظاهر في الموقع</label>
+          <label class="small" style="display:flex;gap:8px;align-items:center;height:48px">
+            <input type="checkbox" id="pActive" checked> نعم، اعرضه
+          </label>
+        </div>
+      </div>
+      <div class="field">
+        <span class="label">صورة المنتج</span>
+        <div style="display:flex;gap:12px;align-items:center">
+          <img id="pPreview" src="/img/placeholder.svg" alt="" style="width:74px;height:74px;border-radius:12px;object-fit:cover;border:1px solid var(--line)">
+          <div style="flex:1">
+            <input type="file" id="pFile" accept="image/*" hidden>
+            <label class="btn btn-ghost btn-sm" for="pFile" style="cursor:pointer">اختار صورة من الجهاز</label>
+            <span class="hint" id="pFileName" style="display:block;margin-top:4px">مقاس 1200px بحد أقصى، JPG أو PNG</span>
+            <div class="hint" style="margin-top:8px">أو حط لينك صورة:</div>
+            <input class="input" id="pImage" placeholder="/uploads/… أو https://…" style="direction:ltr;text-align:left;height:40px;margin-top:4px">
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label class="label" for="pDesc">الوصف</label>
+        <textarea class="textarea" id="pDesc" maxlength="3000" placeholder="المواصفات، المقاسات، الخامة…"></textarea>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-primary" type="submit" id="saveProductBtn" style="flex:1">حفظ</button>
+        <button class="btn btn-ghost" type="button" data-close>إلغاء</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- مودال الأوردر -->
+<div class="modal" id="orderModal" hidden>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3>تفاصيل الأوردر</h3>
+      <button class="icon-btn" type="button" data-close>✕</button>
+    </div>
+    <div id="orderDetail"></div>
+  </div>
+</div>
+
+<script src="/assets/app.js"></script>
+<script src="/assets/admin.js"></script>
+</body>
+</html>

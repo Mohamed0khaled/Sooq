@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sooq — منتجات لكل حاجة</title>
+<meta name="description" content="Sooq is an online store offering electronics, clothing, home goods, and more, with delivery across Egypt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/"><span data-site-name>sooq</span><span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="/">المنتجات</a>
+      <a href="/order.html">تتبّع أوردر</a>
+      <a href="/admin.html">لوحة التحكم</a>
+    </nav>
+    <a class="cart-link" href="/cart.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="20" r="1.6"></circle><circle cx="18" cy="20" r="1.6"></circle>
+        <path d="M2.5 3h2.2l2.4 11.2h11.1l2.1-8H6.2"></path>
+      </svg>
+      السلة
+      <span class="count" data-cart-count hidden>0</span>
+    </a>
+  </div>
+</header>
+
+<main class="container">
+  <section class="hero">
+    <h1>كل حاجة محتاجها،<br>من أول الطلب لحد باب البيت.</h1>
+    <p data-tagline>Shop a curated range of products with delivery across Egypt.</p>
+    <form class="search" id="searchForm">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#6f6875" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path>
+      </svg>
+      <input id="searchInput" type="search" placeholder="دوّر على منتج… سماعات، تيشيرت، كوب" autocomplete="off">
+      <button class="btn btn-primary" type="submit">بحث</button>
+    </form>
+  </section>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="section-head">
+    <h2 id="listTitle">المنتجات</h2>
+    <span class="small muted" id="countText"></span>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  <div id="empty" class="empty hidden">
+    <h3>مفيش نتايج</h3>
+    <p>جرّب كلمة تانية أو شوف كل الأقسام.</p>
+    <button class="btn btn-ghost" type="button" id="resetBtn">شوف كل المنتجات</button>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>© <span id="year"></span> <span data-site-name>sooq</span> — كل الحقوق محفوظة.</div>
+    <div>
+      <a id="waFooter" href="#">واتساب</a> ·
+      <a href="/order.html">تتبّع أوردر</a> ·
+      <a href="/admin.html">لوحة التحكم</a>
+    </div>
+  </div>
+</footer>
+
+<script src="/assets/app.js"></script>
+<script>
+(function () {
+  let all = [];
+  let cat = 'الكل';
+  let q = '';
+
+  const grid = document.getElementById('grid');
+  const chips = document.getElementById('chips');
+  const empty = document.getElementById('empty');
+  const countText = document.getElementById('countText');
+  const listTitle = document.getElementById('listTitle');
+
+  function renderChips() {
+    const counts = {};
+    all.forEach((p) => { if (p.category) counts[p.category] = (counts[p.category] || 0) + 1; });
+    const cats = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+    const items = ['الكل'].concat(cats);
+    chips.innerHTML = items.map((c) =>
+      `<button class="chip${c === cat ? ' active' : ''}" type="button" data-cat="${App.esc(c)}">${App.esc(c)}${c === 'الكل' ? '' : ` <span style="opacity:.55">${counts[c]}</span>`}</button>`
+    ).join('');
+    chips.querySelectorAll('[data-cat]').forEach((b) => {
+      b.addEventListener('click', () => {
+        cat = b.getAttribute('data-cat');
+        renderChips();
+        render();
+      });
+    });
+  }
+
+  function render() {
+    const term = q.trim().toLowerCase();
+    const list = all.filter((p) => {
+      const okCat = cat === 'الكل' || p.category === cat;
+      const okQ = !term || (p.title + ' ' + p.category + ' ' + p.description).toLowerCase().includes(term);
+      return okCat && okQ;
+    });
+    grid.innerHTML = list.map(App.productCard).join('');
+    App.bindAddButtons(grid);
+    empty.classList.toggle('hidden', list.length > 0);
+    grid.classList.toggle('hidden', list.length === 0);
+    countText.textContent = list.length ? list.length + ' منتج' : '';
+    listTitle.textContent = term ? 'نتايج البحث' : (cat === 'الكل' ? 'كل المنتجات' : cat);
+  }
+
+  document.getElementById('searchForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    q = document.getElementById('searchInput').value;
+    render();
+    window.scrollTo({ top: 220, behavior: 'smooth' });
+  });
+
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    q = e.target.value;
+    render();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    q = ''; cat = 'الكل';
+    document.getElementById('searchInput').value = '';
+    renderChips();
+    render();
+  });
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  (async function boot() {
+    const settings = await App.loadSettings();
+    if (settings.whatsapp) {
+      document.getElementById('waFooter').href = 'https://wa.me/' + settings.whatsapp;
+    }
+    try {
+      const data = await API.get('/api/products');
+      all = data.products;
+      renderChips();
+      render();
+    } catch (err) {
+      grid.innerHTML = '';
+      empty.classList.remove('hidden');
+      empty.querySelector('h3').textContent = 'مش قادر أجيب المنتجات';
+      empty.querySelector('p').textContent = err.message;
+    }
+  })();
+})();
+</script>
+</body>
+</html>

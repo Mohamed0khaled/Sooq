@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>إتمام الطلب — sooq</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/style.css">
+</head>
+<body>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="/"><span data-site-name>sooq</span><span class="dot">.</span></a>
+    <nav class="nav">
+      <a href="/">المنتجات</a>
+      <a href="/cart.html">السلة</a>
+      <a href="/order.html">تتبّع أوردر</a>
+    </nav>
+    <a class="cart-link" href="/cart.html">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="20" r="1.6"></circle><circle cx="18" cy="20" r="1.6"></circle>
+        <path d="M2.5 3h2.2l2.4 11.2h11.1l2.1-8H6.2"></path>
+      </svg>
+      السلة
+      <span class="count" data-cart-count hidden>0</span>
+    </a>
+  </div>
+</header>
+
+<main class="container">
+  <div class="page-head">
+    <h1>إتمام الطلب</h1>
+    <p>اكتب بياناتك واختار طريقة الدفع.</p>
+  </div>
+
+  <div id="area">
+    <div class="cart-layout" style="grid-template-columns:1.5fr 1fr">
+      <form id="orderForm" novalidate>
+        <div class="panel" style="margin-bottom:16px">
+          <h3>بيانات التوصيل</h3>
+          <div class="form-row">
+            <div class="field">
+              <label class="label" for="name">الاسم بالكامل</label>
+              <input class="input" id="name" name="name" autocomplete="name" placeholder="مثال: محمد خالد">
+            </div>
+            <div class="field">
+              <label class="label" for="phone">رقم الموبايل</label>
+              <input class="input" id="phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label class="label" for="gov">المحافظة</label>
+              <select class="select" id="gov" name="governorate"></select>
+            </div>
+            <div class="field">
+              <label class="label" for="address">العنوان بالتفصيل</label>
+              <input class="input" id="address" name="address" autocomplete="street-address" placeholder="الشارع، رقم العمارة، الدور، علامة مميزة">
+            </div>
+          </div>
+          <div class="field mb-0">
+            <label class="label" for="notes">ملاحظات (اختياري)</label>
+            <textarea class="textarea" id="notes" name="notes" placeholder="وقت مناسب للتسليم، مقاس، أي تفاصيل تانية…"></textarea>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-bottom:16px">
+          <h3>طريقة الدفع</h3>
+          <div id="payOptions"></div>
+        </div>
+
+        <button class="btn btn-primary btn-block" id="submitBtn" type="submit" style="height:52px;font-size:16px">تأكيد الطلب</button>
+        <p class="hint center mt-16">بالضغط على تأكيد الطلب، الأوردر بيتسجل وبيوصل للمتجر فورًا.</p>
+      </form>
+
+      <aside class="panel">
+        <h3>ملخص الطلب</h3>
+        <div id="summaryItems"></div>
+        <div class="sum-row" style="margin-top:12px"><span>المنتجات</span><span class="val" id="sub">—</span></div>
+        <div class="sum-row"><span>الشحن</span><span class="val" id="ship">—</span></div>
+        <div class="sum-total"><span>الإجمالي</span><span id="total">—</span></div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="footer">
+  <div class="container footer-inner">
+    <div>© <span id="year"></span> <span data-site-name>sooq</span> — كل الحقوق محفوظة.</div>
+    <div><a href="/admin.html">لوحة التحكم</a></div>
+  </div>
+</footer>
+
+<script src="/assets/app.js"></script>
+<script>
+(function () {
+  const GOVS = ['القاهرة','الجيزة','الإسكندرية','الدقهلية','الشرقية','المنوفية','الغربية','كفر الشيخ','البحيرة','دمياط','بورسعيد','الإسماعيلية','السويس','شمال سيناء','جنوب سيناء','الفيوم','بني سويف','المنيا','أسيوط','سوهاج','قنا','الأقصر','أسوان','البحر الأحمر','الوادي الجديد','مطروح','حلوان'];
+  const area = document.getElementById('area');
+  const form = document.getElementById('orderForm');
+  let items = [];
+  let products = [];
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  function totals() {
+    const s = App.settings || {};
+    const sub = items.reduce((n, i) => n + i.product.price * i.qty, 0);
+    const freeOver = Number(s.freeShippingOver) || 0;
+    const fee = Number(s.shippingFee) || 0;
+    const ship = freeOver > 0 && sub >= freeOver ? 0 : fee;
+    return { sub, ship, total: sub + ship };
+  }
+
+  function renderSummary() {
+    document.getElementById('summaryItems').innerHTML = items.map(({ product: p, qty }) => `
+      <div class="order-line">
+        <span class="t">${App.esc(p.title)} × ${qty}</span>
+        <span class="v">${App.money(p.price * qty)}</span>
+      </div>`).join('');
+    const t = totals();
+    document.getElementById('sub').textContent = App.money(t.sub);
+    document.getElementById('ship').textContent = t.ship === 0 ? 'مجاني' : App.money(t.ship);
+    document.getElementById('total').textContent = App.money(t.total);
+  }
+
+  function renderPayments(settings) {
+    const p = settings.payment || {};
+    const opts = [];
+    if (p.cod !== false) {
+      opts.push({ id: 'cod', name: 'الدفع عند الاستلام', desc: settings.codNote || 'تدفع كاش للمندوب وقت التسليم.' });
+    }
+    if (p.instapay) {
+      opts.push({ id: 'instapay', name: 'تحويل انستاباي', desc: 'حوّل على ' + (settings.instapayNumber || '—') + ' وابعت صورة التحويل على واتساب.' });
+    }
+    if (p.vodafone) {
+      opts.push({ id: 'vodafone', name: 'فودافون كاش', desc: 'حوّل على ' + (settings.vodafoneNumber || '—') + ' وابعت صورة التحويل على واتساب.' });
+    }
+    if (!opts.length) opts.push({ id: 'cod', name: 'الدفع عند الاستلام', desc: '' });
+
+    document.getElementById('payOptions').innerHTML = opts.map((o, idx) => `
+      <label class="pay-option">
+        <input type="radio" name="payment" value="${o.id}" ${idx === 0 ? 'checked' : ''}>
+        <span>
+          <span class="pay-name">${App.esc(o.name)}</span>
+          <span class="pay-desc">${App.esc(o.desc)}</span>
+        </span>
+      </label>`).join('');
+  }
+
+  function renderGovs() {
+    document.getElementById('gov').innerHTML = '<option value="">اختار المحافظة</option>' +
+      GOVS.map((g) => `<option value="${App.esc(g)}">${App.esc(g)}</option>`).join('');
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('submitBtn');
+    const customer = {
+      name: document.getElementById('name').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      governorate: document.getElementById('gov').value,
+      address: document.getElementById('address').value.trim(),
+      notes: document.getElementById('notes').value.trim(),
+    };
+    const paymentEl = form.querySelector('input[name="payment"]:checked');
+    const payment = paymentEl ? paymentEl.value : 'cod';
+
+    if (customer.name.length < 3) return App.toast('اكتب الاسم بالكامل', true);
+    if (customer.phone.replace(/\D/g, '').length < 10) return App.toast('رقم الموبايل مش صحيح', true);
+    if (!customer.governorate) return App.toast('اختار المحافظة', true);
+    if (customer.address.length < 8) return App.toast('اكتب العنوان بالتفصيل', true);
+
+    btn.disabled = true;
+    btn.textContent = 'جاري تسجيل الأوردر…';
+    try {
+      const payload = {
+        customer,
+        payment,
+        items: items.map((i) => ({ id: i.product.id, qty: i.qty })),
+      };
+      const res = await API.post('/api/orders', payload);
+      sessionStorage.setItem('sooq_last_phone', customer.phone);
+      App.clearCart();
+      location.href = '/order.html?number=' + encodeURIComponent(res.order.number);
+    } catch (err) {
+      App.toast(err.message, true);
+      btn.disabled = false;
+      btn.textContent = 'تأكيد الطلب';
+    }
+  });
+
+  (async function boot() {
+    const settings = await App.loadSettings();
+    renderGovs();
+    renderPayments(settings);
+    try {
+      const data = await API.get('/api/products');
+      products = data.products;
+      items = App.cart()
+        .map((c) => ({ qty: c.qty, product: products.find((p) => p.id === c.id) }))
+        .filter((i) => i.product);
+      if (!items.length) {
+        area.innerHTML = `
+          <div class="empty" style="margin:20px 0 40px">
+            <h3>السلة فاضية</h3>
+            <p>ضيف منتجات الأول وبعدين كمّل الطلب.</p>
+            <a class="btn btn-primary" href="/">شوف المنتجات</a>
+          </div>`;
+        return;
+      }
+      renderSummary();
+    } catch (err) {
+      area.innerHTML = `<div class="empty" style="margin:20px 0"><h3>حصل خطأ</h3><p>${App.esc(err.message)}</p></div>`;
+    }
+  })();
+})();
+</script>
+</body>
+</html>
