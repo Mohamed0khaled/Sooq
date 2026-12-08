@@ -15,6 +15,7 @@ A complete online store that runs without any external libraries. It includes a 
 Admin dashboard: **http://localhost:3000/admin.html**. The dashboard is not linked from customer pages.
 
 The server requires `ADMIN_PASSWORD` on first start and to replace the old `admin1234` default if upgrading an existing database. Keep it private; do not commit it to the repository.
+After setup or migration succeeds, the environment variable can be removed; later password changes are saved through the dashboard.
 When using a reverse proxy, set `TRUST_PROXY=true` only if the app cannot be reached except through that trusted proxy and it overwrites the `X-Forwarded-For` header.
 
 ---
